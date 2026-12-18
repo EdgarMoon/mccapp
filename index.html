@@ -39,6 +39,10 @@ h1 { font-size: 1.8rem; }
     <strong id="app4t">출근 버스</strong>
     <p id="app4d">Gare Centrale → 사무실 실시간 버스 도착</p>
   </a>
+  <a class="card" href="/music/">
+    <strong id="app5t">음악 프로젝트</strong>
+    <p id="app5d">소윤이 음악 프로젝트 곡 목록 80곡 · 듣고 후보 고르기</p>
+  </a>
 </div>
 <script>
 var S = {
@@ -46,23 +50,26 @@ var S = {
     app1t: '받아쓰기 연습', app1tag: '구버전', app1d: '프랑스어·영어 받아쓰기 연습 앱 (이 기기에 저장)',
     app2t: '받아쓰기 연습 v2', app2tag: '신버전', app2d: '프랑스어·영어 받아쓰기 연습 앱 (서버 저장, 모든 기기 공유)',
     app3t: '텍스트 공유', app3d: '붙여넣고 링크로 공유하기',
-    app4t: '출근 버스', app4d: 'Gare Centrale → 사무실 실시간 버스 도착' },
+    app4t: '출근 버스', app4d: 'Gare Centrale → 사무실 실시간 버스 도착',
+    app5t: '음악 프로젝트', app5d: '소윤이 음악 프로젝트 곡 목록 80곡 · 듣고 후보 고르기' },
   en: { title: 'Our Apps',
     app1t: 'Dictation Practice', app1tag: 'classic', app1d: 'French & English dictation practice app (saved on this device)',
     app2t: 'Dictation Practice v2', app2tag: 'new', app2d: 'French & English dictation practice app (server-saved, shared across devices)',
     app3t: 'Text Share', app3d: 'Paste and share via link',
-    app4t: 'Morning Bus', app4d: 'Real-time bus arrivals: Gare Centrale to office' },
+    app4t: 'Morning Bus', app4d: 'Real-time bus arrivals: Gare Centrale to office',
+    app5t: 'Music Project', app5d: "Soyoon's music project song list (80 songs) · listen and pick candidates" },
   fr: { title: 'Nos applis',
     app1t: 'Pratique de dictée', app1tag: 'classique', app1d: 'Appli de dictée en français et en anglais (enregistrée sur cet appareil)',
     app2t: 'Pratique de dictée v2', app2tag: 'nouveau', app2d: 'Appli de dictée en français et en anglais (serveur, partagée entre appareils)',
     app3t: 'Partage de texte', app3d: 'Collez et partagez par lien',
-    app4t: 'Bus du matin', app4d: 'Arrivées de bus en temps réel : Gare Centrale au bureau' }
+    app4t: 'Bus du matin', app4d: 'Arrivées de bus en temps réel : Gare Centrale au bureau',
+    app5t: 'Projet musical', app5d: 'Liste de chansons du projet musical de Soyoon (80 chansons) · écouter et choisir' }
 };
 function setL(l) {
   try { localStorage.setItem('mcc-ui-lang', l); } catch(e) {}
   document.querySelectorAll('.lang button').forEach(function(b){ b.classList.toggle('on', b.dataset.l === l); });
   document.getElementById('title').textContent = S[l].title;
-  ['1','2','3','4'].forEach(function(n){
+  ['1','2','3','4','5'].forEach(function(n){
     document.getElementById('app'+n+'t').textContent = S[l]['app'+n+'t'];
     document.getElementById('app'+n+'d').textContent = S[l]['app'+n+'d'];
     var tag = document.getElementById('app'+n+'tag');
