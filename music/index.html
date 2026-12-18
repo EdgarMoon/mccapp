@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>음악 프로젝트 곡 목록</title>
+<style>
+body { margin: 0; font-family: -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', sans-serif; background: #f7f1e1; color: #333; }
+#app { max-width: 700px; margin: 0 auto; padding: 28px 16px 60px; }
+a.back { color: #8a7f66; text-decoration: none; font-size: .9rem; }
+h1 { font-size: 1.6rem; margin: 10px 0 4px; }
+.sub { color: #8a7f66; margin: 0 0 16px; line-height: 1.5; }
+.bar { position: sticky; top: 0; background: #f7f1e1; padding: 10px 0; z-index: 5; }
+.cand { background: #2b2118; color: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 10px; }
+.cand strong { font-size: 1.05rem; }
+.cand .list { font-size: .9rem; opacity: .92; margin-top: 4px; line-height: 1.5; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.controls input[type=search] { flex: 1 1 160px; padding: 9px 12px; border: 1px solid #ddd; border-radius: 999px; font-size: .95rem; background: #fff; }
+.chip { border: 1px solid #ddd; background: #fff; border-radius: 999px; padding: 7px 12px; cursor: pointer; font-size: .85rem; }
+.chip.on { background: #2b2118; color: #fff; border-color: #2b2118; }
+h2 { font-size: 1.15rem; margin: 26px 0 8px; }
+h2 .n { color: #8a7f66; font-size: .85rem; font-weight: normal; }
+.song { display: flex; align-items: center; gap: 10px; background: #fff; border-radius: 14px; padding: 10px 14px; margin: 8px 0; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.star { border: none; background: none; font-size: 1.35rem; cursor: pointer; color: #d8cfb8; padding: 2px; line-height: 1; }
+.star.on { color: #e8a812; }
+.meta { flex: 1; min-width: 0; }
+.meta .t { font-weight: 600; }
+.meta .a { color: #8a7f66; font-size: .9rem; }
+.year { color: #8a7f66; font-size: .85rem; white-space: nowrap; }
+.listen { white-space: nowrap; text-decoration: none; background: #c00; color: #fff; border-radius: 999px; padding: 7px 13px; font-size: .85rem; }
+.empty { color: #8a7f66; text-align: center; padding: 30px 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <a class="back" href="/">← 우리집 앱</a>
+  <h1>음악 프로젝트 곡 목록</h1>
+  <p class="sub">Projet musical — 선생님 목록 80곡 중에서 한 곡을 고르는 프로젝트입니다. 들어보고 마음에 드는 곡은 별표로 후보 표시를 해 두세요. (top 5 목표)</p>
+  <div class="bar">
+    <div class="cand">
+      <strong id="candCount">후보 0곡</strong>
+      <div class="list" id="candList">아직 후보가 없습니다. 곡 옆 별표를 눌러 보세요.</div>
+    </div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="가수·제목 검색">
+      <button class="chip" id="onlyCand">후보만 보기</button>
+    </div>
+    <div class="controls" id="decades" style="margin-top:6px"></div>
+  </div>
+  <div id="list"></div>
+  <div class="empty" id="empty" style="display:none">조건에 맞는 곡이 없습니다.</div>
+</div>
+<script>
+var DATA = [{"decade": "1950년대", "songs": [{"y": 1951, "a": "Félix Leclerc", "t": "Le p'tit bonheur"}, {"y": 1952, "a": "Jacques Brel", "t": "Madeleine"}, {"y": 1954, "a": "Georges Brassens", "t": "La mauvaise réputation"}, {"y": 1956, "a": "Sacha Distel", "t": "Scoubidou (des pommes... des poires...)"}, {"y": 1958, "a": "Henri Salvador", "t": "Le lion est mort ce soir"}]}, {"decade": "1960년대", "songs": [{"y": 1961, "a": "Gilbert Bécaud", "t": "Et maintenant"}, {"y": 1962, "a": "Claude François", "t": "Belles ! Belles ! Belles !"}, {"y": 1964, "a": "Salvatore Adamo", "t": "Vous permettez, monsieur?"}, {"y": 1965, "a": "Antoine", "t": "Les élucubrations d'Antoine"}, {"y": 1968, "a": "Michel Polnareff", "t": "Le bal des Laze"}, {"y": 1969, "a": "Georges Moustaki", "t": "Le métèque"}]}, {"decade": "1970년대", "songs": [{"y": 1970, "a": "Michel Fugain", "t": "Fais comme l'oiseau"}, {"y": 1974, "a": "Daniel Guichard", "t": "La tendresse"}, {"y": 1975, "a": "Dave", "t": "Du côté de chez Swann"}, {"y": 1976, "a": "Michel Sardou", "t": "Je vais t'aimer"}, {"y": 1977, "a": "Jacques Higelin", "t": "Champagne"}, {"y": 1978, "a": "Michel Berger", "t": "La groupie du pianiste"}]}, {"decade": "1980년대", "songs": [{"y": 1981, "a": "Jean-Jacques Goldman", "t": "Il suffira d'un signe"}, {"y": 1989, "a": "France Gall", "t": "Résiste"}, {"y": 1984, "a": "Jeanne Mas", "t": "Johnny, Johnny"}, {"y": 1985, "a": "Daniel Balavoine", "t": "Sauver l'amour"}, {"y": 1986, "a": "Indochine", "t": "3e sexe"}, {"y": 1987, "a": "Jean-Jacques Goldman", "t": "Là-bas"}]}, {"decade": "1990년대", "songs": [{"y": 1990, "a": "Patricia Kaas", "t": "Les hommes qui passent"}, {"y": 1990, "a": "Vanessa Paradis", "t": "Tandem"}, {"y": 1992, "a": "Jean-Jacques Goldman", "t": "Né en 17 à Leidenstadt"}, {"y": 1993, "a": "Maurane", "t": "Sur un prélude de Bach"}, {"y": 1993, "a": "Alain Souchon", "t": "Foule sentimentale"}, {"y": 1995, "a": "Céline Dion", "t": "Pour que tu m'aimes encore"}, {"y": 1996, "a": "Jean-Jacques Goldman", "t": "Je te donne"}, {"y": 1996, "a": "Zazie", "t": "Un point c'est toi"}, {"y": 1997, "a": "Lara Fabian", "t": "Je t'aime"}, {"y": 1998, "a": "Manau", "t": "La tribu de Dana"}, {"y": 1999, "a": "Florent Pagny", "t": "Savoir aimer"}]}, {"decade": "2000년대", "songs": [{"y": 2000, "a": "Hélène Ségara", "t": "Il y a trop de gens qui t'aiment"}, {"y": 2000, "a": "Garou", "t": "Seul"}, {"y": 2001, "a": "Natasha St-Pier", "t": "Je n'ai que mon âme"}, {"y": 2001, "a": "Zazie", "t": "Rue de la paix"}, {"y": 2002, "a": "Garou", "t": "Gitan"}, {"y": 2002, "a": "Jennifer", "t": "J'attends l'amour"}, {"y": 2002, "a": "Natasha St-Pier", "t": "Tu trouveras"}, {"y": 2003, "a": "Kyo", "t": "Dernière danse"}, {"y": 2004, "a": "Calogero", "t": "Face à la mer"}, {"y": 2004, "a": "Bénabar", "t": "Le dîner"}, {"y": 2004, "a": "Michel Sardou", "t": "La rivière de notre enfance"}, {"y": 2005, "a": "Lorie", "t": "Je vais vite"}, {"y": 2005, "a": "Zazie", "t": "Je suis un homme"}, {"y": 2006, "a": "Grégory Lemarchal", "t": "Écris l'histoire"}, {"y": 2006, "a": "Michel Fugain", "t": "Bravo Monsieur le monde"}, {"y": 2007, "a": "Christophe Maé", "t": "On s'attache"}, {"y": 2007, "a": "Mélissa M", "t": "Elle"}, {"y": 2007, "a": "Michel Fugain", "t": "Fais-moi danser l'été"}, {"y": 2008, "a": "Christophe Maé", "t": "Belle demoiselle"}, {"y": 2008, "a": "Grégoire", "t": "Toi + moi"}, {"y": 2008, "a": "Renan Luce", "t": "La lettre"}, {"y": 2008, "a": "Thomas Dutronc", "t": "J'aime plus Paris"}, {"y": 2009, "a": "Calogero", "t": "C'est dit"}, {"y": 2009, "a": "Jean-Jacques Goldman", "t": "C'est pas vrai"}, {"y": 2009, "a": "Jenifer", "t": "Si c'est une île"}, {"y": 2009, "a": "Marc Lavoine", "t": "La semaine prochaine"}, {"y": 2009, "a": "Michel Fugain", "t": "Les sudistes en solitaire"}, {"y": 2009, "a": "Thomas Dutronc", "t": "Comme un manouche sans guitare"}, {"y": 2009, "a": "Zazie", "t": "Je sais pas"}]}, {"decade": "2010년대", "songs": [{"y": 2010, "a": "William Deslauriers", "t": "Je lève mon verre"}, {"y": 2011, "a": "Claude Bégin", "t": "Avant de disparaître"}, {"y": 2011, "a": "Simple Plan (feat. Marie-Mai)", "t": "Jet Lag"}, {"y": 2011, "a": "Noir silence", "t": "Maintenant vieux"}, {"y": 2012, "a": "MIKA", "t": "Elle me dit"}, {"y": 2013, "a": "Zaz", "t": "On ira"}, {"y": 2013, "a": "Jérôme Couture", "t": "Comme on attend le printemps"}, {"y": 2013, "a": "Marc Dupré", "t": "Nous sommes les mêmes"}, {"y": 2014, "a": "Olivier Dion", "t": "Sortir de l'ombre"}, {"y": 2015, "a": "Louis-Jean Cormier", "t": "Si tu reviens"}, {"y": 2015, "a": "Ariane Moffatt", "t": "Miami"}, {"y": 2015, "a": "Raffy", "t": "On écrit sur les murs"}, {"y": 2015, "a": "2frères", "t": "M'aimerais-tu pareil?"}, {"y": 2016, "a": "Christophe Maé", "t": "Il est où le bonheur"}, {"y": 2017, "a": "2 frères", "t": "Une seule fois"}, {"y": 2017, "a": "Loud", "t": "Toutes les femmes savent danser"}, {"y": 2019, "a": "Marie-Mai", "t": "Mentir"}]}];
+var KEY = 'mcc-music-candidates';
+var cand = {};
+try { cand = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { cand = {}; }
+var decadeFilter = '전체';
+var onlyCand = false;
+var query = '';
+
+function idOf(s) { return s.y + '|' + s.a + '|' + s.t; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(cand)); } catch(e) {} }
+function yt(s) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(s.a + ' ' + s.t); }
+
+function renderCand() {
+  var picked = [];
+  DATA.forEach(function(g){ g.songs.forEach(function(s){ if (cand[idOf(s)]) picked.push(s); }); });
+  document.getElementById('candCount').textContent = '후보 ' + picked.length + '곡' + (picked.length >= 5 ? ' · top 5 완성!' : ' · top 5까지 ' + (5 - picked.length) + '곡');
+  document.getElementById('candList').textContent = picked.length
+    ? picked.map(function(s){ return '★ ' + s.t + ' — ' + s.a; }).join('  ·  ')
+    : '아직 후보가 없습니다. 곡 옆 별표를 눌러 보세요.';
+}
+
+function render() {
+  var html = '';
+  var shown = 0;
+  DATA.forEach(function(g){
+    if (decadeFilter !== '전체' && g.decade !== decadeFilter) return;
+    var rows = '';
+    g.songs.forEach(function(s){
+      var id = idOf(s);
+      if (onlyCand && !cand[id]) return;
+      if (query && (s.a + ' ' + s.t).toLowerCase().indexOf(query) === -1) return;
+      shown++;
+      rows += '<div class="song">'
+        + '<button class="star' + (cand[id] ? ' on' : '') + '" data-id="' + id.replace(/"/g,'&quot;') + '" aria-label="후보 표시">' + (cand[id] ? '★' : '☆') + '</button>'
+        + '<div class="meta"><div class="t">' + s.t + '</div><div class="a">' + s.a + '</div></div>'
+        + '<span class="year">' + s.y + '</span>'
+        + '<a class="listen" href="' + yt(s) + '" target="_blank" rel="noopener">▶ 듣기</a>'
+        + '</div>';
+    });
+    if (rows) html += '<h2>' + g.decade + ' <span class="n">' + g.songs.length + '곡</span></h2>' + rows;
+  });
+  document.getElementById('list').innerHTML = html;
+  document.getElementById('empty').style.display = shown ? 'none' : 'block';
+  document.querySelectorAll('.star').forEach(function(b){
+    b.onclick = function(){
+      var id = b.dataset.id;
+      if (cand[id]) delete cand[id]; else cand[id] = 1;
+      save(); renderCand(); render();
+    };
+  });
+}
+
+var chips = ['전체'].concat(DATA.map(function(g){ return g.decade; }));
+document.getElementById('decades').innerHTML = chips.map(function(c){
+  return '<button class="chip' + (c === decadeFilter ? ' on' : '') + '" data-d="' + c + '">' + c + '</button>';
+}).join('');
+document.querySelectorAll('#decades .chip').forEach(function(b){
+  b.onclick = function(){
+    decadeFilter = b.dataset.d;
+    document.querySelectorAll('#decades .chip').forEach(function(x){ x.classList.toggle('on', x === b); });
+    render();
+  };
+});
+document.getElementById('onlyCand').onclick = function(){
+  onlyCand = !onlyCand;
+  this.classList.toggle('on', onlyCand);
+  render();
+};
+document.getElementById('q').oninput = function(){ query = this.value.trim().toLowerCase(); render(); };
+renderCand();
+render();
+</script>
+</body>
+</html>
